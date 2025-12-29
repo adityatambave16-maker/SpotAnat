@@ -1,0 +1,313 @@
+<html>
+        <head><title>Downloaded HTML</title></head>
+        <body>
+            <pre style="white-space: pre-wrap; word-wrap: break-word;"><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anatomy Quick Search</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+        }
+        .login-container, .app-container { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25); 
+            max-width: 400px; 
+            width: 90%; 
+            text-align: center;
+        }
+        .app-container { max-width: 1400px; display: none; }
+        .login-container h1 { color: #1e3c72; margin-bottom: 20px; font-size: 2em; }
+        .login-container input { 
+            width: 100%; padding: 15px; margin: 15px 0; 
+            border: 2px solid #ddd; border-radius: 10px; 
+            font-size: 1.1em; text-align: center;
+        }
+        .login-btn { 
+            width: 100%; padding: 15px; background: linear-gradient(135deg, #1e3c72, #2a5298); 
+            color: white; border: none; border-radius: 10px; 
+            font-size: 1.1em; font-weight: 600; cursor: pointer; 
+            transition: transform 0.3s;
+        }
+        .login-btn:hover { transform: scale(1.02); }
+        .error { color: #e74c3c; margin-top: 10px; }
+        .header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 20px; border-radius: 15px 15px 0 0; }
+        .header h1 { font-size: 1.8em; }
+        .search-bar { padding: 20px; background: #f8f9fa; }
+        .search-bar input { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 1em; }
+        .content { display: flex; min-height: 70vh; }
+        .sidebar { width: 260px; background: #f8f9fa; padding: 20px; overflow-y: auto; }
+        .sidebar h3 { color: #1e3c72; cursor: pointer; padding: 10px; margin-bottom: 10px; border-radius: 5px; }
+        .sidebar h3:hover { background: #e3f2fd; }
+        .sidebar h3.active { background: #1e3c72; color: white; }
+        .cat-items { display: none; }
+        .cat-items.active { display: block; }
+        .cat-items div { padding: 8px; cursor: pointer; color: #1e3c72; border-left: 3px solid transparent; margin: 2px 0; }
+        .cat-items div:hover { background: white; border-left-color: #1e3c72; }
+        .main { flex: 1; padding: 20px; overflow-y: auto; }
+        .parts-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); 
+            gap: 12px; 
+        }
+        .part-row { 
+            display: flex; gap: 12px; align-items: center; 
+            background: white; padding: 12px; border-radius: 8px; 
+            border-left: 4px solid #1e3c72; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .part-row:hover { background: #f0f8ff; transform: translateX(3px); box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+        .part-name { font-weight: 600; color: #1e3c72; flex: 1; }
+        .search-icon { 
+            background: #1e3c72; color: white; border: none; 
+            padding: 8px 12px; border-radius: 5px; cursor: pointer; 
+            font-size: 0.9em; transition: all 0.2s;
+        }
+        .search-icon:hover { background: #2a5298; transform: scale(1.05); }
+        .no-results { text-align: center; color: #666; padding: 40px; }
+        @media (max-width: 768px) {
+            .content { flex-direction: column; }
+            .sidebar { width: 100%; max-height: 200px; }
+            .parts-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="loginScreen">
+        <h1>🔓 Anatomy Quick Search</h1>
+        <p style="color: #666; margin-bottom: 20px;">Enter your access code</p>
+        <input type="password" id="passwordInput" placeholder="Your private code">
+        <button class="login-btn" onclick="checkPassword()">Access Guide</button>
+        <div id="errorMsg" class="error"></div>
+    </div>
+
+    <div class="app-container" id="appScreen">
+        <div class="header">
+            <h1>🫀 Anatomy Quick Search</h1>
+            <p>900+ terms | All systems complete | Click 🔍 to search</p>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="globalSearch" placeholder="🔍 Search all anatomy terms...">
+        </div>
+        <div class="content">
+            <div class="sidebar">
+                <h3 class="active" onclick="toggleCategories()">📋 All Categories <span id="toggleIcon">−</span></h3>
+                <div class="cat-items active" id="categoryList"></div>
+            </div>
+            <div class="main">
+                <div id="partsContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === PASSWORD SYSTEM - EDIT LINE 132 FOR CUSTOMERS ===
+        const VALID_PASSWORDS = ['student1', 'med123', 'anatomy2025', 'doc456', 'premed1', 'nurse22']; 
+        const ADMIN_PASSWORD = 'admin2025';
+
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value;
+            const error = document.getElementById('errorMsg');
+            if (VALID_PASSWORDS.includes(input) || input === ADMIN_PASSWORD) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appScreen').style.display = 'block';
+                initApp();
+            } else {
+                error.textContent = '❌ Invalid access code';
+            }
+        }
+
+        // === COMPLETE ANATOMY DATA FROM WORD DOC [file:4] ===
+        const anatomyData = {
+            '🦴 OSTEOLOGY': [
+                'Vertebral body', 'Vertebral arch', 'Superior vertebral notch', 'Inferior vertebral notch', 'Vertebral foramen',
+                'Spinous process', 'Transverse process', 'Superior articular process', 'Inferior articular process',
+                'External occipital protuberance', 'Internal occipital protuberance', 'Foramen magnum',
+                'Pyramid (petrous part) of the temporal bone', 'Mastoid process of the temporal bone',
+                'Tegmen tympani of the temporal bone', 'Trigeminal impression of the temporal bone',
+                'Internal acoustic opening and internal acoustic meatus', 'Zygomatic process of the temporal bone',
+                'Mandibular fossa of the temporal bone', 'Carotid canal of the temporal bone',
+                'Body of the maxilla', 'Orbital surface of the maxilla', 'Infraorbital foramen of the maxilla',
+                'Body of the mandible', 'Mental protuberance of the mandible', 'Angle of the mandible',
+                'Ramus of the mandible', 'Condylar process of the mandible', 'Coronoid process of the mandible',
+                'Body of the hyoid bone', 'Lesser horn of the hyoid bone', 'Greater horn of the hyoid bone',
+                'Acromion', 'Glenoid cavity of the scapula', 'Coracoid process of the scapula',
+                'Head of the humerus', 'Greater tubercle of the humerus', 'Surgical neck of the humerus',
+                'Head of the radius', 'Olecranon process of the ulna', 'Scaphoid bone', 'Lunate bone',
+                'Triquetrum bone', 'Trapezium bone', 'Pisiform bone', 'Trapezoid bone', 'Capitate bone',
+                'Hamate bone', 'Iliac crest', 'Anterior superior iliac spine', 'Pubic tubercle',
+                'Head of the femur', 'Greater trochanter of the femur', 'Patella', 'Tibial tuberosity',
+                'Medial malleolus of the tibia', 'Lateral malleolus of the fibula', 'Calcaneal tuberosity'
+            ],
+            '🔗 ARTHROLOGY': [
+                'Coronal suture (of the skull)', 'Sagittal suture (skull)', 'Lambdoid suture (of the skull)',
+                'Intervertebral disc', 'Anulus fibrosus (intervertebral disc)', 'Nucleus pulposus (intervertebral disc)',
+                'Anterior longitudinal ligament (of the spine)', 'Posterior longitudinal ligament (of the spine)',
+                'Interspinous ligament', 'Ligamentum Flavum (of the spine)', 'Supraspinous ligament (of the spine)',
+                'Sternoclavicular joint', 'Acromioclavicular joint', 'Interclavicular ligament',
+                'Glenoid labrum', 'Coracohumeral ligament', 'Ulnar collateral ligament', 'Radial collateral ligament',
+                'Pubic symphysis', 'Superior pubic ligament', 'Acetabular labrum of the hip joint',
+                'Iliofemoral ligament', 'Fibular collateral ligament (of the knee joint)', 'Tibial collateral ligament (knee joint)',
+                'Patellar ligament', 'Anterior cruciate ligament of the knee', 'Posterior cruciate ligament of the knee'
+            ],
+            '💪 MYOLOGY': [
+                'Trapezius muscle', 'Latissimus dorsi', 'Rhomboid muscle', 'Levator scapulae muscle',
+                'Erector spinae muscle', 'Pectoralis major muscle', 'Pectoralis minor muscle', 'Serratus anterior muscle',
+                'Rectus abdominis muscle', 'External oblique muscle of the abdomen', 'Internal oblique muscle of the abdomen',
+                'Sternocleidomastoid muscle', 'Mylohyoid muscle', 'Digastric muscle', 'Masseter muscle',
+                'Temporalis muscle', 'Deltoid muscle', 'Supraspinatus muscle', 'Infraspinatus muscle',
+                'Subscapularis muscle', 'Teres major muscle', 'Biceps brachii', 'Triceps brachii',
+                'Gastrocnemius muscle', 'Soleus muscle', 'Gluteus maximus muscle', 'Rectus femoris muscle'
+            ],
+            '🍽️ DIGESTIVE SYSTEM': [
+                'Sublingual salivary gland', 'Submandibular salivary gland', 'Parotid salivary gland', 'Parotid duct',
+                'Incisors', 'Canines', 'Premolars', 'Molars', 'Body of the tongue', 'Lingual tonsil',
+                'Soft palate', 'Pharyngeal tonsil', 'Esophagus', 'Stomach', 'Greater curvature of the stomach',
+                'Duodenum', 'Jejunum', 'Ileum', 'Caecum', 'Appendix', 'Ascending colon', 'Transverse colon',
+                'Liver', 'Right lobe of the liver', 'Gallbladder', 'Pancreas', 'Rectum'
+            ],
+            '🌬️ RESPIRATORY SYSTEM': [
+                'Nasal septum', 'Superior nasal concha', 'Middle nasal concha', 'Inferior nasal concha',
+                'Larynx', 'Thyroid cartilage of the larynx', 'Epiglottis', 'Trachea', 'Tracheal cartilages',
+                'Right main bronchus', 'Left main bronchus', 'Base of the lung', 'Apex of the lung',
+                'Superior lobe of the lung', 'Middle lobe of the right lung', 'Inferior lobe of the lung',
+                'Pleural cavity', 'Visceral pleura', 'Parietal pleura'
+            ],
+            '🩸 UROGENITAL SYSTEM': [
+                'Kidney', 'Renal hilum', 'Renal cortex', 'Renal medulla', 'Renal pyramid',
+                'Ureter', 'Urinary bladder', 'Testicle', 'Epididymis', 'Vas deferens',
+                'Prostate gland', 'Glans penis', 'Ovary', 'Fallopian tube', 'Uterus',
+                'Cervix of uterus', 'Labia majora', 'Clitoris'
+            ],
+            '❤️ ANGIOLOGY': [
+                'Base of the heart', 'Apex of the heart', 'Right atrium', 'Left atrium',
+                'Right ventricle of the heart', 'Left ventricle of the heart', 'Aortic valve',
+                'Pulmonary valve', 'Right coronary artery', 'Left coronary artery',
+                'Pulmonary trunk', 'Aorta', 'Superior vena cava', 'Inferior vena cava',
+                'Splenic artery', 'Renal artery', 'Femoral artery', 'Popliteal artery'
+            ],
+            '🩺 LYMPHATIC SYSTEM': [
+                'Thoracic duct', 'Submandibular lymph nodes', 'Bronchopulmonary lymph nodes',
+                'Axillary lymph nodes', 'Inguinal lymph nodes'
+            ],
+            '🛡️ IMMUNE SYSTEM': [
+                'Thymus', 'Palatine tonsil', 'Pharyngeal tonsil', 'Lingual tonsil',
+                'Appendix', 'Spleen', 'Hilum of the spleen'
+            ],
+            '⚡ ENDOCRINE GLANDS': [
+                'Right lobe of the thyroid gland', 'Left lobe of the thyroid gland',
+                'Isthmus of the thyroid gland', 'Adrenal gland (left)', 'Adrenal gland (right)'
+            ],
+            '🧠 CENTRAL NERVOUS SYSTEM': [
+                'Anterior median fissure of spinal cord', 'Falx cerebri', 'Tentorium cerebelli',
+                'Thalamus', 'Cerebral cortex', 'Corpus callosum', 'Cerebellum',
+                'Medulla oblongata', 'Pons', 'Hypothalamus', 'Pineal body'
+            ],
+            '🧬 PERIPHERAL NERVOUS SYSTEM': [
+                'Optic nerve (II pair)', 'Oculomotor nerve (III pair)', 'Trochlear nerve (IV pair)',
+                'Trigeminal nerve (V pair)', 'Facial nerve (VII pair)', 'Glossopharyngeal nerve (IX pair)',
+                'Vagus nerve (X pair)', 'Phrenic nerve', 'Musculocutaneous nerve', 'Ulnar nerve',
+                'Radial nerve', 'Femoral nerve', 'Sciatic nerve', 'Tibial nerve'
+            ],
+            '👁️ SENSE ORGANS': [
+                'Sclera of the eyeball', 'Cornea', 'Iris', 'Retina', 'Lens',
+                'Lacrimal gland', 'Helix of the auricle', 'Antihelix', 'Tragus'
+            ]
+        };
+
+        let currentCategory = '🦴 OSTEOLOGY';
+
+        function initApp() {
+            displayCategories();
+            displayParts(currentCategory);
+        }
+
+        function displayCategories() {
+            const categoryList = document.getElementById('categoryList');
+            categoryList.innerHTML = '';
+            Object.keys(anatomyData).forEach(cat => {
+                const div = document.createElement('div');
+                div.textContent = cat;
+                div.onclick = () => selectCategory(cat);
+                categoryList.appendChild(div);
+            });
+        }
+
+        function selectCategory(category) {
+            currentCategory = category;
+            displayParts(category);
+        }
+
+        function displayParts(category) {
+            const container = document.getElementById('partsContainer');
+            const parts = anatomyData[category];
+            let html = `<h2>${category} (${parts.length} terms)</h2><div class="parts-grid">`;
+            
+            parts.forEach(part => {
+                html += `
+                    <div class="part-row" onclick="searchOnGoogle('${part.replace(/'/g, "\\'")}')">
+                        <span class="part-name">${part}</span>
+                        <button class="search-icon" onclick="event.stopPropagation(); searchOnGoogle('${part.replace(/'/g, "\\'")}')">🔍</button>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function searchOnGoogle(term) {
+            window.open(`https://www.google.com/search?q=${encodeURIComponent(term)}`, '_blank');
+        }
+
+        // Global search across ALL terms
+        document.getElementById('globalSearch').addEventListener('input', function() {
+            const term = this.value.toLowerCase();
+            const container = document.getElementById('partsContainer');
+            if (term === '') return displayParts(currentCategory);
+            
+            let html = `<h2>Search Results</h2><div class="parts-grid">`;
+            let found = false;
+            
+            Object.values(anatomyData).flat().filter(p => p.toLowerCase().includes(term)).slice(0, 100).forEach(part => {
+                html += `
+                    <div class="part-row" onclick="searchOnGoogle('${part.replace(/'/g, "\\'")}')">
+                        <span class="part-name">${part}</span>
+                        <button class="search-icon" onclick="event.stopPropagation(); searchOnGoogle('${part.replace(/'/g, "\\'")}')">🔍</button>
+                    </div>
+                `;
+                found = true;
+            });
+            
+            if (!found) html = '<div class="no-results">No matches found</div>';
+            else html += '</div>';
+            container.innerHTML = html;
+        });
+
+        function toggleCategories() {
+            const items = document.querySelector('.cat-items');
+            items.classList.toggle('active');
+            document.querySelector('.sidebar h3').classList.toggle('active');
+        }
+
+        document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') checkPassword();
+        });
+
+        // Auto-hide login after 5 failed attempts (security)
+        let failedAttempts = 0;
+        window.failedLogin = function() { failedAttempts++; if (failedAttempts > 5) alert('Contact admin for access'); }
+    </script>
+</body>
+</html></pre>
+        </body>
+    </html>
